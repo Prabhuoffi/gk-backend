@@ -41,3 +41,13 @@ For a deployed setup, give the backend a public HTTPS address, use a hosted Post
 
 - `GET /health` checks the database connection.
 - `POST /api/inquiries` accepts JSON with `name`, `email`, `phone`, `organization`, `audience`, `domain`, `category`, and `description`. A saved inquiry returns HTTP 201 with `{ "ok": true, "id": "..." }`. Invalid data returns 400 (or 413/415 for an oversized body or a non-JSON content type), repeated submissions return 429, and a database failure returns 503.
+
+## Deploy on Vercel
+
+`api/index.ts` runs the same Fastify app as a Vercel function, and `vercel.json` sends every path to it. Create a Vercel project from this repository and set these environment variables:
+
+- `DATABASE_URL`: a hosted PostgreSQL connection string, such as a pooled Neon URL.
+- `CORS_ORIGINS`: the landing page origin, for example `https://gk-landing-phxg.vercel.app`.
+- `TRUST_PROXY=1`, so rate limits use the client IP that Vercel forwards.
+
+Run `npm run db:migrate` once with `DATABASE_URL` pointing at the hosted database. Rate limits are kept in memory, so on Vercel they apply to each warm function instance rather than across all instances.
